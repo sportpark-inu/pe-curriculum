@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2022 개정 체육과 영상 콘텐츠 모듈별 핵심 1분 · 연속 재생</title>
+
+    <!-- Pretendard 폰트 CDN -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', "'Malgun Gothic'", 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0f1117',
+                        cardbg: '#181b24',
+                        cardborder: '#262a36',
+                        brandyellow: '#facc15',
+                        brandamber: '#fbbf24',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 스크롤바 숨김 유틸리티 (모바일 탭 가로 스크롤용) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 재생 목록 커스텀 슬림 스크롤바 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #262a36;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* 유튜브 IFrame 반응형 컨테이너 내부 iframe 강제 채움 */
+        #playerWrapper iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: 0;
+        }
+
+        /* 기본 바디 스타일 */
+        body {
+            background-color: #0f1117;
+            color: #f8fafc;
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#0f1117] text-[#f8fafc] selection:bg-[#facc15] selection:text-[#0f1117]">
+
+    <!-- 상단 헤더 영역 -->
+    <header class="bg-[#0f1117] border-b border-[#262a36]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- 좌측 브랜드 타이틀 -->
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                        <span class="text-white">오늘의 </span><span class="text-[#facc15]">체육수업</span>
+                    </h1>
+                    <p class="mt-1.5 text-sm text-[#94a3b8] font-medium">
+                        2022 개정 체육과 영상 콘텐츠 모듈별 핵심 1분 · 연속 이어보기 지원
+                    </p>
+                </div>
+
+                <!-- 우측 기관 정보 및 전체 연속 재생 버튼 -->
+                <div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-start sm:items-center md:items-end lg:items-center gap-3 sm:gap-4">
+                    <div class="flex flex-col md:items-end text-left md:text-right">
+                        <span class="text-xs text-[#94a3b8] font-medium">
+                            교육부 · 17개 시도교육청 · 학교체육진흥회
+                        </span>
+                        <span class="mt-1 text-xs sm:text-sm font-bold tracking-wider text-slate-200">
+                            6 MODULES <span class="text-[#facc15] mx-1">·</span> 8 SPORTS <span class="text-[#facc15] mx-1">·</span> 39 ACTIVITIES
+                        </span>
+                    </div>
+
+                    <!-- 전체 39개 활동 연속 재생 메인 CTA 버튼 -->
+                    <button
+                        type="button"
+                        id="playAllBtn"
+                        onclick="startAllModulesPlaylist()"
+                        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#fbbf24] text-[#0f1117] font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3 rounded-full shadow-lg shadow-yellow-500/20 transition-all hover:-translate-y-0.5 cursor-pointer shrink-0"
+                    >
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span>전체 39개 연속 재생</span>
+                        <span id="totalDurationBadge" class="bg-[#0f1117]/15 text-[#0f1117] text-[11px] font-bold px-2 py-0.5 rounded-full">38:12</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 상단 고정 모듈 네비게이션 탭 바 -->
+    <nav class="sticky top-0 z-30 bg-[#0f1117]/95 backdrop-blur-md border-b border-[#262a36]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="navTabs" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+                <!-- JavaScript로 탭 동적 렌더링 -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- 시그니처 옐로우 검색 배너 -->
+        <section aria-label="활동 검색" class="bg-[#facc15] text-[#111827] rounded-2xl p-4 sm:p-6 shadow-lg shadow-yellow-500/10">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+                <!-- 좌측 안내 문구 -->
+                <div class="lg:w-56 shrink-0">
+                    <div class="flex items-center gap-2 font-extrabold text-base sm:text-lg text-[#111827]">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                        </svg>
+                        <span>어떤 활동을 찾으세요?</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#111827]/75 font-medium mt-0.5">
+                        종목, 주제, 활동명으로 바로 검색하세요
+                    </p>
+                </div>
+
+                <!-- 우측 검색 입력 폼 -->
+                <div class="flex-1 flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="예) 탁구 챌린지, 플래그풋볼, 줄넘기 교실 활동 검색..."
+                            class="w-full bg-white text-[#111827] placeholder-[#64748b] rounded-full px-5 py-3 text-sm sm:text-base font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            id="searchBtn"
+                            type="button"
+                            class="flex-1 sm:flex-none bg-[#111827] hover:bg-[#1f2937] text-white font-bold text-sm px-6 py-3 rounded-full transition-colors cursor-pointer"
+                        >
+                            검색
+                        </button>
+                        <button
+                            id="resetBtn"
+                            type="button"
+                            class="bg-[#111827]/15 hover:bg-[#111827]/25 text-[#111827] font-bold text-sm px-4 py-3 rounded-full transition-colors cursor-pointer"
+                        >
+                            초기화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 추천 검색 키워드 칩 -->
+            <div class="mt-3.5 pt-3 border-t border-[#111827]/15 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="text-[#111827]/75 mr-1">추천 검색어 ›</span>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="탁구">탁구</button>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="플래그풋볼">플래그풋볼</button>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="배드민턴">배드민턴</button>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="크로스핏">크로스핏</button>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="줄넘기">줄넘기</button>
+                <button type="button" class="quick-keyword bg-white/85 hover:bg-white text-[#111827] px-3 py-1 rounded-full transition-colors cursor-pointer" data-keyword="챌린지">챌린지</button>
+            </div>
+        </section>
+
+        <!-- 검색 결과 요약 배너 (검색어 입력 시 노출 + 검색 결과 연속 재생 지원) -->
+        <div id="searchStatusBar" class="hidden flex flex-wrap items-center justify-between gap-3 bg-[#181b24] border border-[#262a36] rounded-xl px-4 py-3 text-sm">
+            <span id="searchStatusText" class="text-[#94a3b8]"></span>
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    id="playFilteredBtn"
+                    onclick="startFilteredPlaylist()"
+                    class="inline-flex items-center gap-1.5 bg-[#facc15] hover:bg-[#fbbf24] text-[#0f1117] font-extrabold text-xs px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>검색 결과 이어보기</span>
+                </button>
+                <button type="button" onclick="resetFilters()" class="text-[#94a3b8] hover:text-white hover:underline font-semibold text-xs sm:text-sm cursor-pointer">
+                    전체 목록으로
+                </button>
+            </div>
+        </div>
+
+        <!-- 모듈별 영상 카드 컨테이너 -->
+        <div id="modulesContainer" class="space-y-12">
+            <!-- JavaScript로 동적 렌더링 -->
+        </div>
+
+        <!-- 검색 결과 없음 상태 -->
+        <div id="emptyState" class="hidden text-center py-20 bg-[#181b24] border border-[#262a36] rounded-2xl">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#262a36] text-[#facc15] mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">일치하는 영상 활동이 없습니다</h3>
+            <p class="text-sm text-[#94a3b8] mt-1">다른 종목명이나 키워드로 다시 검색해 보세요.</p>
+            <button type="button" onclick="resetFilters()" class="mt-5 bg-[#facc15] hover:bg-[#fbbf24] text-[#0f1117] font-bold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer">
+                필터 초기화
+            </button>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="mt-16 border-t border-[#262a36] bg-[#0f1117]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#94a3b8]">
+            <span>2022 개정 체육과 영상 콘텐츠 모듈별 핵심 1분 미리보기</span>
+            <span>개별 1분 재생 및 모듈별·전체 연속 이어보기를 지원합니다.</span>
+        </div>
+    </footer>
+
+    <!-- 다크 모드 유튜브 1분 자동 정지 + 연속 재생 플레이리스트 모달 -->
+    <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div id="modalDialog" class="relative w-full max-w-6xl max-h-[94vh] flex flex-col bg-[#181b24] border border-[#262a36] rounded-2xl overflow-hidden shadow-2xl">
+
+            <!-- 모달 헤더 -->
+            <div class="flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#262a36] shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="modalModuleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-[#facc15]/15 text-[#facc15] border border-[#facc15]/30"></span>
+                        <span id="modalQueueCounter" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#262a36] text-slate-200"></span>
+                        <span id="modalTopic" class="text-xs sm:text-sm font-semibold text-[#94a3b8] truncate"></span>
+                    </div>
+                    <h2 id="modalTitle" class="mt-1 text-base sm:text-xl font-extrabold text-white truncate"></h2>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                    <!-- 음소거 자동 재생 시 원클릭 소리 켜기 버튼 -->
+                    <button
+                        type="button"
+                        id="unmutePillBtn"
+                        class="hidden inline-flex items-center gap-1.5 bg-[#facc15] hover:bg-[#eab308] text-[#0f1117] px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm transition-colors cursor-pointer animate-pulse"
+                    >
+                        🔇 음소거 자동 재생 중 · 클릭하여 소리 켜기
+                    </button>
+
+                    <!-- 실시간 남은 시간 배지 -->
+                    <div id="countdownBadge" class="inline-flex items-center gap-1.5 bg-[#0f1117] border border-[#262a36] px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#facc15]">
+                        <span class="w-2 h-2 rounded-full bg-[#facc15] animate-pulse"></span>
+                        <span id="countdownText">⏱ 남은 시간 1:00</span>
+                    </div>
+
+                    <!-- 닫기 버튼 -->
+                    <button
+                        type="button"
+                        id="closeModalBtn"
+                        aria-label="모달 닫기"
+                        class="w-9 h-9 rounded-full bg-[#262a36] hover:bg-rose-500 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 메인 바디: 좌측 플레이어 + 우측 재생 목록(반응형) -->
+            <div class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
+
+                <!-- 좌측: 플레이어 및 컨트롤 영역 -->
+                <div class="lg:col-span-8 flex flex-col bg-[#0f1117] border-b lg:border-b-0 lg:border-r border-[#262a36]">
+                    <!-- 비상용 새 창 열기 바 -->
+                    <div class="px-4 py-2 bg-[#13161e] border-b border-[#262a36] flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] sm:text-xs text-[#94a3b8]">재생 오류 시 오른쪽 버튼으로 유튜브에서 바로 시청하세요.</span>
+                        <button
+                            type="button"
+                            id="fallbackBtn"
+                            class="inline-flex items-center gap-1.5 bg-[#facc15]/15 hover:bg-[#facc15] text-[#facc15] hover:text-[#111827] border border-[#facc15]/40 font-bold text-xs px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                        >
+                            ⚠️ 새 창에서 해당 시간 재생
+                        </button>
+                    </div>
+
+                    <!-- 현재 클립 경과 프로그레스 바 -->
+                    <div class="w-full h-1.5 bg-[#0f1117]">
+                        <div id="progressBar" class="h-full bg-[#facc15] transition-all duration-200 ease-linear" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- 16:9 유튜브 플레이어 영역 -->
+                    <div class="relative w-full aspect-video bg-black shrink-0">
+                        <div id="playerWrapper" class="w-full h-full"></div>
+
+                        <!-- 자동 이어보기 다음 영상 전환 오버레이 -->
+                        <div id="nextTransitionOverlay" class="hidden absolute inset-0 z-20 bg-[#0f1117]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#facc15]/15 text-[#facc15] border border-[#facc15]/30 mb-3">
+                                다음 활동으로 자동 이동 중
+                            </span>
+                            <div id="nextCountdownCircle" class="w-16 h-16 rounded-full bg-[#facc15] text-[#0f1117] font-black text-3xl flex items-center justify-center shadow-lg shadow-yellow-500/20 mb-4">
+                                3
+                            </div>
+                            <p id="nextUpModule" class="text-xs sm:text-sm font-semibold text-[#94a3b8]"></p>
+                            <h3 id="nextUpTitle" class="text-lg sm:text-2xl font-extrabold text-white mt-1 max-w-lg"></h3>
+                            <p id="nextUpRange" class="text-xs text-[#facc15] font-mono mt-1.5"></p>
+                            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                                <button
+                                    type="button"
+                                    id="playNextNowBtn"
+                                    class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0f1117] font-extrabold text-sm px-6 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    ▶ 지금 바로 재생
+                                </button>
+                                <button
+                                    type="button"
+                                    id="cancelAutoNextBtn"
+                                    class="bg-[#262a36] hover:bg-[#333949] text-white font-bold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    잠시 멈추기
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1분 자동 정지 / 전체 재생 완료 오버레이 -->
+                        <div id="endedOverlay" class="hidden absolute inset-0 z-20 bg-[#0f1117]/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                            <div class="w-14 h-14 rounded-full bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] flex items-center justify-center mb-4">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+                                </svg>
+                            </div>
+                            <h3 id="endedTitle" class="text-lg sm:text-2xl font-extrabold text-white">1분 핵심 미리보기가 종료되었습니다.</h3>
+                            <p id="endedSubtext" class="text-xs sm:text-sm text-[#94a3b8] mt-1.5"></p>
+                            <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                                <button
+                                    type="button"
+                                    id="replayBtn"
+                                    class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0f1117] font-extrabold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    ↻ 현재 활동 다시 보기
+                                </button>
+                                <button
+                                    type="button"
+                                    id="overlayNextBtn"
+                                    class="hidden inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#0f1117] font-extrabold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    다음 활동 재생 ▶
+                                </button>
+                                <button
+                                    type="button"
+                                    id="replayPlaylistBtn"
+                                    class="hidden inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0f1117] font-extrabold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    ↻ 처음부터 다시 이어보기
+                                </button>
+                                <button
+                                    type="button"
+                                    id="overlayCloseBtn"
+                                    class="bg-[#262a36] hover:bg-[#333949] text-white font-bold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                                >
+                                    닫기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 연속 재생 컨트롤 바 (이전 / 다음 / 자동 이어보기 토글) -->
+                    <div class="px-4 py-3 bg-[#13161e] border-t border-[#262a36] flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                id="prevClipBtn"
+                                class="inline-flex items-center gap-1.5 bg-[#262a36] hover:bg-[#333949] disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+                            >
+                                ◀ 이전 활동
+                            </button>
+                            <button
+                                type="button"
+                                id="nextClipBtn"
+                                class="inline-flex items-center gap-1.5 bg-[#262a36] hover:bg-[#333949] disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+                            >
+                                다음 활동 ▶
+                            </button>
+                        </div>
+
+                        <!-- 자동 이어보기 스위치 -->
+                        <button
+                            type="button"
+                            id="autoAdvanceToggleBtn"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold border transition-colors cursor-pointer"
+                        >
+                            <span id="autoAdvanceDot" class="w-2.5 h-2.5 rounded-full"></span>
+                            <span id="autoAdvanceLabel">자동 이어보기 ON</span>
+                        </button>
+                    </div>
+
+                    <!-- 하단 구간 정보 -->
+                    <div class="px-4 py-2.5 bg-[#0f1117] border-t border-[#262a36] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#94a3b8]">
+                        <span id="modalTimeRange" class="font-semibold text-slate-300"></span>
+                        <span>단축키: ← 이전 · → 다음 · ESC 닫기</span>
+                    </div>
+                </div>
+
+                <!-- 우측: 재생 목록 (Playlist Queue) 패널 -->
+                <aside class="lg:col-span-4 flex flex-col bg-[#141720] min-h-[220px] lg:min-h-0">
+                    <div class="px-4 py-3 border-b border-[#262a36] flex items-center justify-between gap-2 shrink-0 bg-[#181b24]">
+                        <div class="min-w-0">
+                            <h3 id="playlistPanelTitle" class="text-sm font-extrabold text-white truncate">재생 목록</h3>
+                            <p id="playlistPanelMeta" class="text-[11px] text-[#94a3b8] mt-0.5"></p>
+                        </div>
+                        <span id="playlistTotalTimeBadge" class="shrink-0 bg-[#0f1117] border border-[#262a36] text-[#facc15] text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"></span>
+                    </div>
+
+                    <!-- 스크롤 가능한 재생 큐 리스트 -->
+                    <div id="playlistQueueContainer" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-[#262a36]/60 max-h-64 lg:max-h-none">
+                        <!-- JavaScript로 동적 렌더링 -->
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- 공식 YouTube IFrame Player API 로드 -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        /* =========================================================================
+           1. 영상 데이터베이스 (6개 모듈, 8개 종목, 39개 활동)
+           ========================================================================= */
+        const VIDEO_IDS = {
+            baseball: '1GQICy4-umg',
+            flagfootball: '2d6q8ZOOa3M',
+            tabletennis: 'v0SNO5ATTUg',
+            floorball: 'ijZtGiaKjsQ',
+            badminton: '5dc9P4b7h6k',
+            handball: 'XVJO5BXhW4U',
+            crossfit: 'YDTZScxOfhQ',
+            jumprope: 'gQNpycjfF2A'
+        };
+
+        const MODULES = [
+            {
+                id: 'mod1',
+                shortTab: '모듈 1 교사 가이드',
+                badgeLabel: 'MODULE 01',
+                title: '[모듈 1] 교사 영상 가이드',
+                accentHex: '#10b981',
+                badgeBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                dotBg: 'bg-emerald-400',
+                items: [
+                    { vid: VIDEO_IDS.baseball, topic: '야구형스포츠 0주제', activity: '단계별 가이드', start: 337 },
+                    { vid: VIDEO_IDS.baseball, topic: '야구형스포츠 0주제', activity: '교실 활동, Q&A', start: 726 }
+                ]
+            },
+            {
+                id: 'mod2',
+                shortTab: '모듈 2 학생 OT',
+                badgeLabel: 'MODULE 02',
+                title: '[모듈 2] 학생 오리엔테이션',
+                accentHex: '#3b82f6',
+                badgeBg: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+                dotBg: 'bg-blue-400',
+                items: [
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '미식축구, 태그럭비 비교', start: 122 },
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '경기장, 장비, 경기 방법', start: 190 },
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '활동 핵심 가이드', start: 370 },
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '인증 단계 소개', start: 438 },
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '팀 빌딩', start: 482 },
+                    { vid: VIDEO_IDS.flagfootball, topic: '플래그풋볼 1주제', activity: '응원 메시지', start: 655 }
+                ]
+            },
+            {
+                id: 'mod3',
+                shortTab: '모듈 3 기술 중심',
+                badgeLabel: 'MODULE 03',
+                title: '[모듈 3] 기술 중심 활동',
+                accentHex: '#8b5cf6',
+                badgeBg: 'bg-violet-500/15 text-violet-400 border-violet-500/30',
+                dotBg: 'bg-violet-400',
+                items: [
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '오늘 뭐 할까?', start: 15 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '신나게 몸풀기', start: 170 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '개인 챌린지', start: 230 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '팀 챌린지', start: 449 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '필수 기술 익히기', start: 560 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '레벨 업 미션', start: 734 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '경기해보기', start: 848 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '활동 마무리', start: 969 },
+                    { vid: VIDEO_IDS.tabletennis, topic: '탁구 5주제', activity: '레벨 인증', start: 988, end: 1000 },
+                    { vid: VIDEO_IDS.floorball, topic: '플로어볼 8주제', activity: '개인 챌린지', start: 119 },
+                    { vid: VIDEO_IDS.floorball, topic: '플로어볼 8주제', activity: '시간 안내', start: 177 },
+                    { vid: VIDEO_IDS.floorball, topic: '플로어볼 8주제', activity: '횟수 안내', start: 255 }
+                ]
+            },
+            {
+                id: 'mod4',
+                shortTab: '모듈 4 전략·창작',
+                badgeLabel: 'MODULE 04',
+                title: '[모듈 4] 전략 및 창작 중심 활동',
+                accentHex: '#f43f5e',
+                badgeBg: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                dotBg: 'bg-rose-400',
+                items: [
+                    { vid: VIDEO_IDS.badminton, topic: '배드민턴 12주제', activity: '오늘 뭐 할까?', start: 64 },
+                    { vid: VIDEO_IDS.badminton, topic: '배드민턴 12주제', activity: '신나게 몸풀기', start: 169 },
+                    { vid: VIDEO_IDS.badminton, topic: '배드민턴 12주제', activity: '블라인드 챌린지', start: 252 },
+                    { vid: VIDEO_IDS.badminton, topic: '배드민턴 12주제', activity: '전략 전술 익히기', start: 344 },
+                    { vid: VIDEO_IDS.badminton, topic: '배드민턴 12주제', activity: '전술 상황 경기해보기', start: 711 },
+                    { vid: VIDEO_IDS.handball, topic: '핸드볼 7주제', activity: '3인 속공 전략 전술 익히기', start: 592 },
+                    { vid: VIDEO_IDS.handball, topic: '핸드볼 7주제', activity: '전술 실행 경기해보기', start: 682 }
+                ]
+            },
+            {
+                id: 'mod5',
+                shortTab: '모듈 5 축제·종합',
+                badgeLabel: 'MODULE 05',
+                title: '[모듈 5] 축제 및 종합 활동',
+                accentHex: '#f59e0b',
+                badgeBg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                dotBg: 'bg-amber-400',
+                items: [
+                    { vid: VIDEO_IDS.crossfit, topic: '크로스핏 16주제', activity: '축제 소개', start: 0 },
+                    { vid: VIDEO_IDS.crossfit, topic: '크로스핏 16주제', activity: '우리만의 축제 기획', start: 108 },
+                    { vid: VIDEO_IDS.crossfit, topic: '크로스핏 16주제', activity: '순위, 강점, 팀편성, 재도전', start: 407 },
+                    { vid: VIDEO_IDS.crossfit, topic: '크로스핏 16주제', activity: '정식 경기(시계) 및 시상', start: 611 },
+                    { vid: VIDEO_IDS.crossfit, topic: '크로스핏 16주제', activity: '인증 완주 안내', start: 905 }
+                ]
+            },
+            {
+                id: 'mod6',
+                shortTab: '모듈 6 교실 활동',
+                badgeLabel: 'MODULE 06',
+                title: '[모듈 6] 교실 활동',
+                accentHex: '#14b8a6',
+                badgeBg: 'bg-teal-500/15 text-teal-400 border-teal-500/30',
+                dotBg: 'bg-teal-400',
+                items: [
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '줄넘기 매너', start: 0 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '5계명 만들기', start: 217 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '종목 상식 Quiz', start: 248 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '줄 림보', start: 406 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '줄로 과녁 맞추기', start: 560 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '가위바위보', start: 654 },
+                    { vid: VIDEO_IDS.jumprope, topic: '줄넘기 17주제', activity: '활동 마무리', start: 769 }
+                ]
+            }
+        ];
+
+        // 기본 미리보기 길이 60초 설정 및 각 항목에 모듈 메타데이터 결합
+        const PREVIEW_DURATION_SEC = 60;
+        const ALL_PLAYLIST_ITEMS = [];
+
+        MODULES.forEach(mod => {
+            let modTotalSec = 0;
+            mod.items.forEach((item, idx) => {
+                if (typeof item.end !== 'number') {
+                    item.end = item.start + PREVIEW_DURATION_SEC;
+                }
+                item.duration = Math.max(1, item.end - item.start);
+                item.moduleId = mod.id;
+                item.moduleTitle = mod.title;
+                item.badgeLabel = mod.badgeLabel;
+                item.dotBg = mod.dotBg;
+                item.itemIndexInModule = idx;
+                modTotalSec += item.duration;
+                ALL_PLAYLIST_ITEMS.push(item);
+            });
+            mod.totalDurationSec = modTotalSec;
+        });
+
+        /* =========================================================================
+           2. 애플리케이션 & 연속 재생 플레이리스트 상태 변수
+           ========================================================================= */
+        let activeTab = 'all';
+        let searchQuery = '';
+        let lastFilteredItems = [...ALL_PLAYLIST_ITEMS];
+
+        // 연속 재생 큐 상태
+        let playlistQueue = [];
+        let playlistTitle = '';
+        let currentQueueIndex = -1;
+        let autoAdvanceEnabled = true;
+
+        // YouTube IFrame Player API 및 타이머 상태
+        let isYTApiReady = false;
+        let ytPlayer = null;
+        let isPlayerReady = false;
+        let currentVideoData = null;
+        let hasEnforcedStart = false;
+        let playbackInterval = null;
+        let fallbackTimerInterval = null;
+        let fallbackElapsedSec = 0;
+        let autoplayWatchdog = null;
+        let pendingAttachIframeId = null;
+
+        // 다음 활동 자동 전환 카운트다운 상태
+        let nextTransitionInterval = null;
+        let nextTransitionRemaining = 0;
+        const NEXT_TRANSITION_DELAY_SEC = 3;
+
+        /* =========================================================================
+           3. 유틸리티 함수
+           ========================================================================= */
+        // 초 단위를 M:SS 형식으로 변환
+        function formatTime(totalSecs) {
+            const safeSecs = Math.max(0, Math.floor(totalSecs));
+            const mins = Math.floor(safeSecs / 60);
+            const secs = safeSecs % 60;
+            return `${mins}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // 초 단위를 "1분", "12초", "11분 12초" 등으로 변환
+        function formatDurationLabel(totalSecs) {
+            const safe = Math.max(1, Math.round(totalSecs));
+            if (safe % 60 === 0) {
+                return `${safe / 60}분`;
+            }
+            if (safe > 60) {
+                return `${Math.floor(safe / 60)}분 ${safe % 60}초`;
+            }
+            return `${safe}초`;
+        }
+
+        // 재생 목록 전체 길이(초) 합산
+        function getQueueTotalDuration(items) {
+            return items.reduce((acc, item) => acc + (item.duration || PREVIEW_DURATION_SEC), 0);
+        }
+
+        /* =========================================================================
+           4. 메인 UI 렌더링 (상단 탭 및 모듈별 카드 리스트)
+           ========================================================================= */
+        function renderTabs() {
+            const navTabs = document.getElementById('navTabs');
+            const tabs = [
+                { id: 'all', label: '전체 보기' },
+                ...MODULES.map(m => ({ id: m.id, label: m.shortTab }))
+            ];
+
+            navTabs.innerHTML = tabs.map(tab => {
+                const isActive = activeTab === tab.id;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectTab('${tab.id}')"
+                        class="relative shrink-0 px-3.5 sm:px-4 py-3.5 text-sm font-bold transition-colors cursor-pointer ${
+                            isActive
+                                ? 'text-white'
+                                : 'text-[#94a3b8] hover:text-slate-200'
+                        }"
+                    >
+                        ${tab.label}
+                        ${isActive ? '<span class="absolute left-0 right-0 bottom-0 h-[3px] bg-[#facc15] rounded-t-full"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderModules() {
+            const container = document.getElementById('modulesContainer');
+            const emptyState = document.getElementById('emptyState');
+            const searchStatusBar = document.getElementById('searchStatusBar');
+            const searchStatusText = document.getElementById('searchStatusText');
+
+            const keyword = searchQuery.trim().toLowerCase();
+            lastFilteredItems = [];
+
+            const filteredModules = MODULES
+                .filter(mod => activeTab === 'all' || mod.id === activeTab)
+                .map(mod => {
+                    const matchedItems = mod.items.filter(item => {
+                        if (!keyword) return true;
+                        const targetText = `${mod.title} ${item.topic} ${item.activity}`.toLowerCase();
+                        return targetText.includes(keyword);
+                    });
+                    lastFilteredItems.push(...matchedItems);
+                    return { ...mod, items: matchedItems };
+                })
+                .filter(mod => mod.items.length > 0);
+
+            // 검색 상태 바 업데이트
+            if (keyword) {
+                searchStatusBar.classList.remove('hidden');
+                const totalSec = getQueueTotalDuration(lastFilteredItems);
+                searchStatusText.innerHTML = `<strong class="text-white">"${searchQuery.trim()}"</strong> 검색 결과: 총 <strong class="text-[#facc15]">${lastFilteredItems.length}개</strong> 활동 (${formatTime(totalSec)})`;
+                const playFilteredBtn = document.getElementById('playFilteredBtn');
+                if (playFilteredBtn) {
+                    playFilteredBtn.classList.toggle('hidden', lastFilteredItems.length === 0);
+                }
+            } else {
+                searchStatusBar.classList.add('hidden');
+            }
+
+            if (filteredModules.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = filteredModules.map(mod => {
+                const modDurationSec = getQueueTotalDuration(mod.items);
+                const cardsHtml = mod.items.map(item => {
+                    const thumbUrl = `https://img.youtube.com/vi/${item.vid}/hqdefault.jpg`;
+                    const fallbackThumb = `https://placehold.co/480x270/181b24/facc15?text=${encodeURIComponent(item.topic)}`;
+                    const timeRangeStr = `${formatTime(item.start)} ~ ${formatTime(item.end)}`;
+                    const durationLabel = formatDurationLabel(item.duration);
+
+                    return `
+                        <article
+                            onclick="openSingleActivity('${mod.id}', ${item.itemIndexInModule})"
+                            class="group bg-[#181b24] border border-[#262a36] hover:border-[#facc15]/80 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-yellow-500/10 flex flex-col"
+                            role="button"
+                            tabindex="0"
+                            onkeydown="if(event.key==='Enter' || event.key===' '){ event.preventDefault(); openSingleActivity('${mod.id}', ${item.itemIndexInModule}); }"
+                        >
+                            <!-- 16:9 썸네일 영역 -->
+                            <div class="relative aspect-video w-full bg-[#0f1117] overflow-hidden">
+                                <img
+                                    src="${thumbUrl}"
+                                    alt="${item.topic} - ${item.activity}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null; this.src='${fallbackThumb}';"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/15 transition-opacity group-hover:opacity-90"></div>
+
+                                <!-- 우측 상단 미리보기 길이 배지 -->
+                                <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm border border-white/15 text-[#facc15] text-[11px] font-bold px-2.5 py-1 rounded-full">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
+                                    ${durationLabel} 미리보기
+                                </span>
+
+                                <!-- 호버 시 중앙 원형 재생 버튼 -->
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <div class="w-14 h-14 rounded-full bg-[#facc15] text-[#0f1117] flex items-center justify-center shadow-lg shadow-black/50 transform scale-90 group-hover:scale-100 transition-transform duration-200">
+                                        <svg class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- 우측 하단 타임스탬프 필 -->
+                                <span class="absolute bottom-2.5 right-2.5 bg-black/80 backdrop-blur-sm text-white text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md border border-white/10">
+                                    ${timeRangeStr} · ${durationLabel}
+                                </span>
+                            </div>
+
+                            <!-- 카드 본문 -->
+                            <div class="p-4 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center gap-1.5 text-xs font-bold text-[#facc15] mb-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full ${mod.dotBg}"></span>
+                                        <span>${item.topic}</span>
+                                    </div>
+                                    <h3 class="text-base font-bold text-white group-hover:text-[#facc15] transition-colors leading-snug line-clamp-2">
+                                        ${item.activity}
+                                    </h3>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-t border-[#262a36]/80 flex items-center justify-between text-xs text-[#94a3b8]">
+                                    <span class="font-medium">클릭 즉시 재생</span>
+                                    <span class="inline-flex items-center gap-1 font-bold text-slate-300 group-hover:text-[#facc15] transition-colors">
+                                        재생하기
+                                        <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                return `
+                    <section id="${mod.id}" class="space-y-4">
+                        <!-- 모듈 섹션 헤더 + 모듈별 이어보기 버튼 -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#262a36]">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold tracking-wide border ${mod.badgeBg}">
+                                    ${mod.badgeLabel}
+                                </span>
+                                <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                                    ${mod.title}
+                                </h2>
+                                <span class="text-xs font-semibold text-[#94a3b8] bg-[#181b24] border border-[#262a36] px-2.5 py-0.5 rounded-full">
+                                    ${mod.items.length}개 · ${formatTime(modDurationSec)}
+                                </span>
+                            </div>
+
+                            <!-- 이 모듈 전체 연속 재생 버튼 -->
+                            <button
+                                type="button"
+                                onclick="startModulePlaylist('${mod.id}')"
+                                class="inline-flex items-center gap-1.5 bg-[#facc15]/15 hover:bg-[#facc15] text-[#facc15] hover:text-[#0f1117] border border-[#facc15]/40 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full transition-colors cursor-pointer"
+                            >
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <span>이 모듈 이어보기</span>
+                            </button>
+                        </div>
+
+                        <!-- 반응형 카드 그리드 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                            ${cardsHtml}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================================
+           5. 탭 전환 및 필터 제어
+           ========================================================================= */
+        function selectTab(tabId) {
+            activeTab = tabId;
+            renderTabs();
+            renderModules();
+        }
+
+        function resetFilters() {
+            activeTab = 'all';
+            searchQuery = '';
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.value = '';
+            }
+            renderTabs();
+            renderModules();
+        }
+
+        /* =========================================================================
+           6. 연속 재생 플레이리스트 시작 진입점 (전체 / 모듈 / 검색결과 / 개별)
+           ========================================================================= */
+        // 1) 전체 39개 활동 연속 재생
+        function startAllModulesPlaylist() {
+            openPlaylistModal(
+                [...ALL_PLAYLIST_ITEMS],
+                0,
+                '전체 6개 모듈 연속 재생',
+                true
+            );
+        }
+
+        // 2) 특정 모듈 전체 연속 재생
+        function startModulePlaylist(moduleId) {
+            const mod = MODULES.find(m => m.id === moduleId);
+            if (!mod || mod.items.length === 0) return;
+
+            // 검색어가 입력된 상태라면 현재 화면에 보이는 해당 모듈 항목만 연결
+            const keyword = searchQuery.trim().toLowerCase();
+            const itemsToPlay = keyword
+                ? mod.items.filter(item => `${mod.title} ${item.topic} ${item.activity}`.toLowerCase().includes(keyword))
+                : [...mod.items];
+
+            if (itemsToPlay.length === 0) return;
+
+            openPlaylistModal(
+                itemsToPlay,
+                0,
+                `${mod.title} 이어보기`,
+                true
+            );
+        }
+
+        // 3) 현재 검색 결과 전체 연속 재생
+        function startFilteredPlaylist() {
+            if (!lastFilteredItems || lastFilteredItems.length === 0) return;
+            openPlaylistModal(
+                [...lastFilteredItems],
+                0,
+                `"${searchQuery.trim()}" 검색 결과 이어보기`,
+                true
+            );
+        }
+
+        // 4) 개별 카드 클릭 시 해당 모듈 큐를 로드하되, 기본은 1분 단독 재생(원하면 모달 안에서 자동 이어보기 ON 가능)
+        function openSingleActivity(moduleId, itemIndexInModule) {
+            const mod = MODULES.find(m => m.id === moduleId);
+            if (!mod) return;
+            const startIndex = Math.max(0, Math.min(mod.items.length - 1, itemIndexInModule));
+            openPlaylistModal(
+                [...mod.items],
+                startIndex,
+                `${mod.title} 재생 목록`,
+                false
+            );
+        }
+
+        // 모달 열기 및 플레이리스트 초기화
+        function openPlaylistModal(items, startIndex, title, enableAutoAdvance) {
+            if (!items || items.length === 0) return;
+
+            cleanupPlayer();
+            playlistQueue = items;
+            playlistTitle = title;
+            currentQueueIndex = startIndex;
+            autoAdvanceEnabled = Boolean(enableAutoAdvance);
+
+            const modal = document.getElementById('videoModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            updateAutoAdvanceButtonUI();
+            renderPlaylistQueueUI();
+            playQueueItem(currentQueueIndex, true);
+        }
+
+        /* =========================================================================
+           7. 재생 목록 패널 UI 렌더링 및 컨트롤 갱신
+           ========================================================================= */
+        function renderPlaylistQueueUI() {
+            const panelTitle = document.getElementById('playlistPanelTitle');
+            const panelMeta = document.getElementById('playlistPanelMeta');
+            const totalTimeBadge = document.getElementById('playlistTotalTimeBadge');
+            const queueContainer = document.getElementById('playlistQueueContainer');
+
+            const totalDurationSec = getQueueTotalDuration(playlistQueue);
+            panelTitle.textContent = playlistTitle;
+            panelMeta.textContent = `총 ${playlistQueue.length}개 활동 · 클릭하여 바로 이동`;
+            totalTimeBadge.textContent = `총 ${formatTime(totalDurationSec)}`;
+
+            queueContainer.innerHTML = playlistQueue.map((item, idx) => {
+                const isActive = idx === currentQueueIndex;
+                const isPlayed = idx < currentQueueIndex;
+
+                return `
+                    <button
+                        type="button"
+                        id="queue-item-${idx}"
+                        onclick="jumpToQueueIndex(${idx})"
+                        class="w-full text-left px-3.5 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
+                            isActive
+                                ? 'bg-[#facc15]/15 border-l-4 border-l-[#facc15]'
+                                : 'hover:bg-[#1e2230] border-l-4 border-l-transparent'
+                        }"
+                    >
+                        <!-- 순번 또는 재생 중 아이콘 -->
+                        <div class="shrink-0 w-6 h-6 mt-0.5 rounded-full flex items-center justify-center text-[11px] font-extrabold ${
+                            isActive
+                                ? 'bg-[#facc15] text-[#0f1117]'
+                                : isPlayed
+                                    ? 'bg-[#262a36] text-emerald-400'
+                                    : 'bg-[#262a36] text-[#94a3b8]'
+                        }">
+                            ${isActive ? '▶' : idx + 1}
+                        </div>
+
+                        <!-- 항목 텍스트 정보 -->
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold truncate ${isActive ? 'text-[#facc15]' : 'text-[#94a3b8]'}">
+                                    ${item.badgeLabel} · ${item.topic}
+                                </span>
+                                <span class="shrink-0 text-[10px] font-mono text-slate-400 bg-[#0f1117] px-1.5 py-0.5 rounded">
+                                    ${formatDurationLabel(item.duration)}
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold truncate mt-0.5 ${isActive ? 'text-white' : 'text-slate-200'}">
+                                ${item.activity}
+                            </p>
+                            <span class="text-[10px] font-mono text-slate-500">
+                                ${formatTime(item.start)} ~ ${formatTime(item.end)}
+                            </span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // 현재 재생 중인 항목이 재생 목록 뷰포트 안에 보이도록 부드럽게 스크롤
+            const activeEl = document.getElementById(`queue-item-${currentQueueIndex}`);
+            if (activeEl) {
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function updateAutoAdvanceButtonUI() {
+            const btn = document.getElementById('autoAdvanceToggleBtn');
+            const dot = document.getElementById('autoAdvanceDot');
+            const label = document.getElementById('autoAdvanceLabel');
+
+            if (autoAdvanceEnabled) {
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold border bg-[#facc15]/15 text-[#facc15] border-[#facc15]/40 hover:bg-[#facc15]/25 transition-colors cursor-pointer';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#facc15] animate-pulse';
+                label.textContent = '자동 이어보기 ON';
+            } else {
+                btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold border bg-[#262a36] text-[#94a3b8] border-[#333949] hover:text-white transition-colors cursor-pointer';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+                label.textContent = '자동 이어보기 OFF';
+            }
+        }
+
+        function updatePrevNextButtonsUI() {
+            const prevBtn = document.getElementById('prevClipBtn');
+            const nextBtn = document.getElementById('nextClipBtn');
+            prevBtn.disabled = currentQueueIndex <= 0;
+            nextBtn.disabled = currentQueueIndex >= playlistQueue.length - 1;
+        }
+
+        function jumpToQueueIndex(idx) {
+            if (idx < 0 || idx >= playlistQueue.length) return;
+            cancelNextTransition();
+            playQueueItem(idx, false);
+        }
+
+        function playPrevClip() {
+            if (currentQueueIndex > 0) {
+                jumpToQueueIndex(currentQueueIndex - 1);
+            }
+        }
+
+        function playNextClip() {
+            if (currentQueueIndex < playlistQueue.length - 1) {
+                jumpToQueueIndex(currentQueueIndex + 1);
+            }
+        }
+
+        /* =========================================================================
+           8. YouTube IFrame Player API 제어 (끊김 없는 연속 재생 + 정밀 60초 정지)
+           ========================================================================= */
+        window.onYouTubeIframeAPIReady = function () {
+            isYTApiReady = true;
+            if (pendingAttachIframeId && currentVideoData) {
+                const iframeId = pendingAttachIframeId;
+                pendingAttachIframeId = null;
+                attachYTPlayerToIframe(iframeId);
+            }
+        };
+
+        function cleanupPlayer() {
+            stopPlaybackPolling();
+            stopFallbackTimer();
+            clearAutoplayWatchdog();
+            cancelNextTransition();
+            pendingAttachIframeId = null;
+            hasEnforcedStart = false;
+            isPlayerReady = false;
+            hideUnmutePill();
+
+            if (ytPlayer) {
+                try {
+                    if (typeof ytPlayer.destroy === 'function') {
+                        ytPlayer.destroy();
+                    }
+                } catch (err) {
+                    console.warn('YT.Player 정리 중 무시된 오류:', err);
+                }
+                ytPlayer = null;
+            }
+
+            const wrapper = document.getElementById('playerWrapper');
+            if (wrapper) {
+                wrapper.innerHTML = '';
+            }
+        }
+
+        // 큐의 특정 인덱스 항목 재생 (기존 YT.Player가 살아있으면 loadVideoById로 소리 끊김 없이 전환)
+        function playQueueItem(index, forceRemount = false) {
+            if (index < 0 || index >= playlistQueue.length) return;
+
+            cancelNextTransition();
+            stopPlaybackPolling();
+            stopFallbackTimer();
+            clearAutoplayWatchdog();
+            hideEndedOverlay();
+            hideUnmutePill();
+
+            currentQueueIndex = index;
+            const item = playlistQueue[index];
+            const safeEndSec = typeof item.end === 'number' ? item.end : item.start + PREVIEW_DURATION_SEC;
+            const durationSec = Math.max(1, safeEndSec - item.start);
+            const durationLabel = formatDurationLabel(durationSec);
+
+            currentVideoData = {
+                vid: item.vid,
+                startSec: item.start,
+                endSec: safeEndSec,
+                durationSec,
+                durationLabel,
+                moduleTitle: item.moduleTitle,
+                topic: item.topic,
+                activity: item.activity,
+                badgeLabel: item.badgeLabel
+            };
+            hasEnforcedStart = false;
+
+            // 모달 헤더 및 메타 정보 갱신
+            document.getElementById('modalModuleBadge').textContent = item.badgeLabel;
+            document.getElementById('modalQueueCounter').textContent = `${index + 1} / ${playlistQueue.length}`;
+            document.getElementById('modalTopic').textContent = `${item.moduleTitle} · ${item.topic}`;
+            document.getElementById('modalTitle').textContent = item.activity;
+            document.getElementById('modalTimeRange').textContent = `재생 구간: ${formatTime(item.start)} ~ ${formatTime(safeEndSec)} (${durationLabel})`;
+
+            const fallbackBtn = document.getElementById('fallbackBtn');
+            if (fallbackBtn) {
+                fallbackBtn.onclick = () => {
+                    window.open(`https://www.youtube.com/watch?v=${item.vid}&t=${item.start}s`, '_blank');
+                    closeVideoModal();
+                };
+            }
+
+            updateCountdownUI(0);
+            updatePrevNextButtonsUI();
+            renderPlaylistQueueUI();
+
+            // 이미 준비된 YT.Player가 있다면 iframe을 재생성하지 않고 loadVideoById로 즉시 전환 (자동 재생 권한 유지)
+            if (!forceRemount && ytPlayer && isPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+                try {
+                    ytPlayer.loadVideoById({
+                        videoId: currentVideoData.vid,
+                        startSeconds: currentVideoData.startSec,
+                        endSeconds: currentVideoData.endSec
+                    });
+                    startFallbackTimer();
+                    return;
+                } catch (err) {
+                    console.warn('loadVideoById 전환 실패, iframe 재생성으로 폴백:', err);
+                }
+            }
+
+            // 최초 실행 또는 폴백 시 동기적으로 iframe 마운트
+            mountPlayerIframe(currentVideoData);
+        }
+
+        function mountPlayerIframe(videoData) {
+            if (ytPlayer) {
+                try {
+                    ytPlayer.destroy();
+                } catch (err) {
+                    console.warn('이전 플레이어 정리 오류:', err);
+                }
+                ytPlayer = null;
+            }
+            isPlayerReady = false;
+
+            const wrapper = document.getElementById('playerWrapper');
+            wrapper.innerHTML = '';
+            hasEnforcedStart = false;
+
+            const iframeId = 'yt-embed-iframe';
+            const iframe = document.createElement('iframe');
+            iframe.id = iframeId;
+            iframe.className = 'w-full h-full border-0';
+            iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+            iframe.setAttribute('allowfullscreen', '');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+
+            const hasValidOrigin =
+                window.location.protocol.startsWith('http') &&
+                window.location.origin &&
+                window.location.origin !== 'null';
+            const originParam = hasValidOrigin
+                ? `&origin=${encodeURIComponent(window.location.origin)}`
+                : '';
+
+            iframe.src = `https://www.youtube-nocookie.com/embed/${videoData.vid}?start=${videoData.startSec}&end=${videoData.endSec}&autoplay=1&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+            wrapper.appendChild(iframe);
+
+            startFallbackTimer();
+
+            if (isYTApiReady && window.YT && typeof window.YT.Player === 'function') {
+                attachYTPlayerToIframe(iframeId);
+            } else {
+                pendingAttachIframeId = iframeId;
+            }
+        }
+
+        function attachYTPlayerToIframe(iframeId) {
+            const iframeEl = document.getElementById(iframeId);
+            if (!iframeEl || !currentVideoData) return;
+
+            try {
+                ytPlayer = new YT.Player(iframeEl, {
+                    events: {
+                        onReady: handlePlayerReady,
+                        onStateChange: handlePlayerStateChange,
+                        onError: handlePlayerError
+                    }
+                });
+            } catch (err) {
+                console.error('YT.Player 연결 오류:', err);
+            }
+        }
+
+        function handlePlayerReady(event) {
+            isPlayerReady = true;
+            if (!currentVideoData) return;
+
+            try {
+                event.target.playVideo();
+            } catch (err) {
+                console.warn('초기 playVideo 호출 오류:', err);
+            }
+
+            // 브라우저 정책으로 유성 자동 재생이 막혔을 경우 1.2초 후 음소거 자동 재생 폴백
+            clearAutoplayWatchdog();
+            autoplayWatchdog = setTimeout(() => {
+                if (!ytPlayer || !currentVideoData) return;
+                try {
+                    const state = ytPlayer.getPlayerState();
+                    if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+                        ytPlayer.mute();
+                        ytPlayer.playVideo();
+                        showUnmutePill();
+                    }
+                } catch (err) {
+                    console.warn('자동 재생 워치독 오류:', err);
+                }
+            }, 1200);
+        }
+
+        function handlePlayerStateChange(event) {
+            if (!currentVideoData) return;
+            const state = event.data;
+
+            if (state === YT.PlayerState.PLAYING) {
+                clearAutoplayWatchdog();
+                stopFallbackTimer();
+
+                try {
+                    const cur = event.target.getCurrentTime();
+                    if (!hasEnforcedStart) {
+                        hasEnforcedStart = true;
+                        if (cur < currentVideoData.startSec - 1.5 || cur > currentVideoData.endSec - 1) {
+                            event.target.seekTo(currentVideoData.startSec, true);
+                        }
+                    }
+                } catch (err) {
+                    console.warn('시작 시간 보정 오류:', err);
+                }
+
+                startPlaybackPolling();
+            } else if (state === YT.PlayerState.ENDED) {
+                handleClipFinished(false, false);
+            } else if (state === YT.PlayerState.PAUSED) {
+                stopPlaybackPolling();
+            }
+        }
+
+        function handlePlayerError(event) {
+            console.warn('YouTube Player Error Code:', event.data);
+            clearAutoplayWatchdog();
+            stopPlaybackPolling();
+        }
+
+        // 로컬(file://) 등 API 통신 제한 환경에서도 지정 시간 후 다음으로 넘어가거나 정지하도록 보장
+        function startFallbackTimer() {
+            stopFallbackTimer();
+            fallbackElapsedSec = 0;
+
+            fallbackTimerInterval = setInterval(() => {
+                if (!currentVideoData) {
+                    stopFallbackTimer();
+                    return;
+                }
+                fallbackElapsedSec += 1;
+                updateCountdownUI(fallbackElapsedSec);
+
+                if (fallbackElapsedSec >= currentVideoData.durationSec) {
+                    handleClipFinished(true, true);
+                }
+            }, 1000);
+        }
+
+        function stopFallbackTimer() {
+            if (fallbackTimerInterval) {
+                clearInterval(fallbackTimerInterval);
+                fallbackTimerInterval = null;
+            }
+        }
+
+        // 200ms 간격 정밀 재생 시간 폴링
+        function startPlaybackPolling() {
+            stopPlaybackPolling();
+
+            playbackInterval = setInterval(() => {
+                if (!ytPlayer || !currentVideoData || typeof ytPlayer.getCurrentTime !== 'function') {
+                    return;
+                }
+
+                try {
+                    const now = ytPlayer.getCurrentTime();
+                    const elapsed = Math.max(0, Math.min(currentVideoData.durationSec, now - currentVideoData.startSec));
+                    updateCountdownUI(elapsed);
+
+                    if (now >= currentVideoData.endSec - 0.15) {
+                        handleClipFinished(true, false);
+                    }
+                } catch (err) {
+                    console.warn('재생 시간 폴링 오류:', err);
+                }
+            }, 200);
+        }
+
+        function stopPlaybackPolling() {
+            if (playbackInterval) {
+                clearInterval(playbackInterval);
+                playbackInterval = null;
+            }
+        }
+
+        function clearAutoplayWatchdog() {
+            if (autoplayWatchdog) {
+                clearTimeout(autoplayWatchdog);
+                autoplayWatchdog = null;
+            }
+        }
+
+        function updateCountdownUI(elapsedSec) {
+            const totalDuration = currentVideoData ? currentVideoData.durationSec : PREVIEW_DURATION_SEC;
+            const clampedElapsed = Math.max(0, Math.min(totalDuration, elapsedSec));
+            const remainingSec = Math.max(0, Math.ceil(totalDuration - clampedElapsed));
+            const progressPercent = (clampedElapsed / totalDuration) * 100;
+
+            document.getElementById('countdownText').textContent = `⏱ 남은 시간 ${formatTime(remainingSec)}`;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+        }
+
+        /* =========================================================================
+           9. 클립 종료 처리 및 자동 이어보기 전환 카운트다운
+           ========================================================================= */
+        function handleClipFinished(shouldPause, forceUnloadIframe = false) {
+            stopPlaybackPolling();
+            stopFallbackTimer();
+            clearAutoplayWatchdog();
+
+            let pausedViaApi = false;
+            if (shouldPause && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                try {
+                    ytPlayer.pauseVideo();
+                    pausedViaApi = true;
+                } catch (err) {
+                    console.warn('영상 일시정지 오류:', err);
+                }
+            }
+
+            if (forceUnloadIframe || (shouldPause && !pausedViaApi)) {
+                const iframeEl = document.getElementById('yt-embed-iframe');
+                if (iframeEl) {
+                    iframeEl.src = '';
+                }
+            }
+
+            updateCountdownUI(currentVideoData ? currentVideoData.durationSec : PREVIEW_DURATION_SEC);
+
+            const hasNextClip = currentQueueIndex < playlistQueue.length - 1;
+
+            // 자동 이어보기가 ON이고 다음 활동이 있으면 3초 전환 오버레이 후 자동 재생
+            if (autoAdvanceEnabled && hasNextClip) {
+                startNextTransitionCountdown();
+                return;
+            }
+
+            // 종료 오버레이 표시 (단독 종료 또는 전체 재생 완료)
+            showEndedOverlay(hasNextClip);
+        }
+
+        function startNextTransitionCountdown() {
+            cancelNextTransition();
+            const nextItem = playlistQueue[currentQueueIndex + 1];
+            if (!nextItem) return;
+
+            nextTransitionRemaining = NEXT_TRANSITION_DELAY_SEC;
+
+            document.getElementById('nextCountdownCircle').textContent = nextTransitionRemaining;
+            document.getElementById('nextUpModule').textContent = `${nextItem.badgeLabel} · ${nextItem.topic} (${currentQueueIndex + 2} / ${playlistQueue.length})`;
+            document.getElementById('nextUpTitle').textContent = nextItem.activity;
+            document.getElementById('nextUpRange').textContent = `${formatTime(nextItem.start)} ~ ${formatTime(nextItem.end)} (${formatDurationLabel(nextItem.duration)})`;
+
+            const overlay = document.getElementById('nextTransitionOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+
+            nextTransitionInterval = setInterval(() => {
+                nextTransitionRemaining -= 1;
+                if (nextTransitionRemaining <= 0) {
+                    cancelNextTransition();
+                    playQueueItem(currentQueueIndex + 1, false);
+                } else {
+                    document.getElementById('nextCountdownCircle').textContent = nextTransitionRemaining;
+                }
+            }, 1000);
+        }
+
+        function cancelNextTransition() {
+            if (nextTransitionInterval) {
+                clearInterval(nextTransitionInterval);
+                nextTransitionInterval = null;
+            }
+            const overlay = document.getElementById('nextTransitionOverlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
+        function showEndedOverlay(hasNextClip) {
+            const endedTitle = document.getElementById('endedTitle');
+            const endedSubtext = document.getElementById('endedSubtext');
+            const replayBtn = document.getElementById('replayBtn');
+            const overlayNextBtn = document.getElementById('overlayNextBtn');
+            const replayPlaylistBtn = document.getElementById('replayPlaylistBtn');
+
+            const isAllFinished = !hasNextClip && playlistQueue.length > 1;
+
+            if (isAllFinished) {
+                endedTitle.textContent = '연속 재생이 모두 완료되었습니다!';
+                endedSubtext.textContent = `${playlistTitle} · 총 ${playlistQueue.length}개 활동 시청 완료`;
+                replayBtn.classList.add('hidden');
+                overlayNextBtn.classList.add('hidden');
+                replayPlaylistBtn.classList.remove('hidden');
+            } else {
+                const durLabel = currentVideoData ? currentVideoData.durationLabel : '1분';
+                endedTitle.textContent = `${durLabel} 핵심 미리보기가 종료되었습니다.`;
+                endedSubtext.textContent = currentVideoData
+                    ? `${currentVideoData.topic} · ${currentVideoData.activity} (${formatTime(currentVideoData.startSec)} ~ ${formatTime(currentVideoData.endSec)})`
+                    : '';
+                replayBtn.textContent = `↻ 현재 활동 다시 보기 (${durLabel})`;
+                replayBtn.classList.remove('hidden');
+                replayPlaylistBtn.classList.add('hidden');
+
+                if (hasNextClip) {
+                    overlayNextBtn.classList.remove('hidden');
+                } else {
+                    overlayNextBtn.classList.add('hidden');
+                }
+            }
+
+            const overlay = document.getElementById('endedOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function hideEndedOverlay() {
+            const overlay = document.getElementById('endedOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function showUnmutePill() {
+            document.getElementById('unmutePillBtn').classList.remove('hidden');
+        }
+
+        function hideUnmutePill() {
+            document.getElementById('unmutePillBtn').classList.add('hidden');
+        }
+
+        function replayCurrentVideo() {
+            if (currentQueueIndex < 0) return;
+            playQueueItem(currentQueueIndex, false);
+        }
+
+        function closeVideoModal() {
+            cleanupPlayer();
+            currentVideoData = null;
+            playlistQueue = [];
+            currentQueueIndex = -1;
+
+            hideEndedOverlay();
+            const modal = document.getElementById('videoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        /* =========================================================================
+           10. 이벤트 바인딩 및 앱 초기화
+           ========================================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            // 헤더 전체 재생 버튼 총 시간 표기 갱신
+            const totalBadge = document.getElementById('totalDurationBadge');
+            if (totalBadge) {
+                totalBadge.textContent = formatTime(getQueueTotalDuration(ALL_PLAYLIST_ITEMS));
+            }
+
+            renderTabs();
+            renderModules();
+
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const resetBtn = document.getElementById('resetBtn');
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderModules();
+            });
+
+            searchBtn.addEventListener('click', () => {
+                searchQuery = searchInput.value;
+                renderModules();
+            });
+
+            resetBtn.addEventListener('click', resetFilters);
+
+            document.querySelectorAll('.quick-keyword').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const kw = btn.getAttribute('data-keyword') || '';
+                    searchInput.value = kw;
+                    searchQuery = kw;
+                    activeTab = 'all';
+                    renderTabs();
+                    renderModules();
+                });
+            });
+
+            // 모달 기본 버튼 이벤트
+            document.getElementById('closeModalBtn').addEventListener('click', closeVideoModal);
+            document.getElementById('overlayCloseBtn').addEventListener('click', closeVideoModal);
+            document.getElementById('replayBtn').addEventListener('click', replayCurrentVideo);
+            document.getElementById('overlayNextBtn').addEventListener('click', playNextClip);
+            document.getElementById('replayPlaylistBtn').addEventListener('click', () => jumpToQueueIndex(0));
+
+            // 연속 재생 컨트롤 바 버튼
+            document.getElementById('prevClipBtn').addEventListener('click', playPrevClip);
+            document.getElementById('nextClipBtn').addEventListener('click', playNextClip);
+            document.getElementById('autoAdvanceToggleBtn').addEventListener('click', () => {
+                autoAdvanceEnabled = !autoAdvanceEnabled;
+                updateAutoAdvanceButtonUI();
+                if (!autoAdvanceEnabled) {
+                    cancelNextTransition();
+                }
+            });
+
+            // 전환 오버레이 버튼
+            document.getElementById('playNextNowBtn').addEventListener('click', () => {
+                cancelNextTransition();
+                playNextClip();
+            });
+            document.getElementById('cancelAutoNextBtn').addEventListener('click', () => {
+                cancelNextTransition();
+                showEndedOverlay(currentQueueIndex < playlistQueue.length - 1);
+            });
+
+            // 모달 바깥 영역 클릭 시 닫기
+            document.getElementById('videoModal').addEventListener('click', (e) => {
+                if (e.target.id === 'videoModal') {
+                    closeVideoModal();
+                }
+            });
+
+            // 음소거 해제 버튼
+            document.getElementById('unmutePillBtn').addEventListener('click', () => {
+                if (ytPlayer) {
+                    try {
+                        ytPlayer.unMute();
+                        ytPlayer.setVolume(100);
+                    } catch (err) {
+                        console.warn('음소거 해제 오류:', err);
+                    }
+                }
+                hideUnmutePill();
+            });
+
+            // 키보드 단축키 (ESC: 닫기, 좌/우 화살표: 이전/다음 활동)
+            document.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('videoModal');
+                if (modal.classList.contains('hidden')) return;
+
+                if (e.key === 'Escape') {
+                    closeVideoModal();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    playNextClip();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    playPrevClip();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
